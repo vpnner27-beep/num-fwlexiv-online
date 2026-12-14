@@ -93,7 +93,7 @@ begin
  if auth.uid() is null then raise exception 'AUTH_REQUIRED'; end if;
  if p_kind not in ('case_battle','tuzer') then raise exception 'INVALID_KIND'; end if;
  if p_max_players < 2 or p_max_players > 8 then raise exception 'INVALID_PLAYER_COUNT'; end if;
- c := upper(substr(encode(gen_random_bytes(5),'hex'),1,8));
+ c := upper(substr(replace(gen_random_uuid()::text,'-',''),1,8));
  insert into public.rooms(code,kind,host_id,max_players,config,state)
  values(c,p_kind,auth.uid(),p_max_players,coalesce(p_config,'{}'::jsonb), jsonb_build_object('phase','waiting','turn',0,'log','[]'::jsonb)) returning * into r;
  insert into public.room_players(room_id,user_id,seat) values(r.id,auth.uid(),1);
